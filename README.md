@@ -2,7 +2,7 @@
 
 Tiga alat hitung untuk katering rumahan dan pembuat kue prapesan. Jalan di browser HP, tanpa akun, dan tetap bisa dibuka tanpa internet sesudah dikunjungi sekali.
 
-**Coba langsung:** DEMO_URL
+**Coba langsung:** https://kit-katering.pages.dev
 
 ## Alatnya
 
