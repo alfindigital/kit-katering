@@ -4,6 +4,7 @@ import { buatStore, bacaCadangan, PESAN_GAGAL, PESAN_BASI } from '../js/store.js
 import { bacaData, dataKosong } from '../js/skema.js';
 import { isiContoh } from '../js/contoh.js';
 import { periksa } from '../js/oven.js';
+import { label } from '../js/rekap.js';
 import { acak, data, produk, pesan, kotakMemori } from './helpers.js';
 
 const K = 'k';
@@ -143,4 +144,17 @@ test('batas jumlah catatan ditegakkan saat menyimpan', () => {
   const s = buat(kotakMemori());
   assert.throws(() => s.ubah((d) => { d.pesanan = Array.from({ length: 301 }, (_, i) => pesan({ id: `o${i}` })); }), /Paling banyak 300/);
   s.ubah((d) => { d.pesanan = data().pesanan; });
+});
+
+test('cadangan dengan kode divisi kembar, oven kembar, atau porsi sehari berlebihan tidak dihitung diam-diam', () => {
+  const p = (id, divisi, jumlah = 2, tanggal = '2026-12-24') => ({ id, tanggal, divisi, menu: 'm1', jumlah, catatan: '' });
+  const menu = [{ id: 'm1', nama: 'Nasi', lauk: [], resep: [] }];
+  const a = bacaData({ ...dataKosong(), menu, porsi: [p('1', 'Keuangan'), p('2', 'Gudang')], kode: [{ divisi: 'Keuangan', kode: 'A' }, { divisi: 'Gudang', kode: 'A' }] });
+  assert.equal(a.baru.length, 1);
+  const kode = label(a.data, '2026-12-24').map((x) => x.kode);
+  assert.equal(new Set(kode).size, 4);
+  const b = bacaData({ ...dataKosong(), oven: { ...dataKosong().oven, daftar: [{ id: 'x', nama: 'A' }, { id: 'x', nama: 'B' }] } });
+  assert.deepEqual([b.baru.length, b.data.oven.daftar.length], [1, 1]);
+  const c = bacaData({ ...dataKosong(), menu, porsi: [p('1', 'A', 2000), p('2', 'B', 1000), p('3', 'C', 1), p('4', 'C', 1, '2026-12-25')] });
+  assert.deepEqual([c.baru.length, c.data.porsi.length, c.data.rusak.length], [1, 3, 1]);
 });

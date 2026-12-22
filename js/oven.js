@@ -5,6 +5,28 @@ export const MAKS_PER_PESANAN = 200;
 export const MAKS_PANGGANGAN = 2000;
 export const HARI_MUNDUR = 7;
 
+// Sidik pendek (cyrb53) dari isian yang menentukan sebuah jadwal. Berubah berarti jadwal lama sudah basi.
+export function sidik(...isi) {
+  const s = JSON.stringify(isi);
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i += 1) {
+    const c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+const isiPesanan = (o, p) => [o.id, o.produk, o.jumlah, o.tanggal, o.jam, p.isi, p.loyang, p.menit, p.dingin, p.kemas];
+// Alasan "tidak muat" bergantung pada semuanya: oven, semua pesanan, dan panggangan yang sudah punya tempat.
+const sidikSemua = (data, panggangan, jadwal) => {
+  const { daftar, mulai, selesai, loyang, jeda } = data.oven;
+  return sidik(daftar.map((o) => o.id), mulai, selesai, loyang, jeda, panggangan.map((b) => [b.id, b.sidik]),
+    jadwal.filter((j) => j.mulai).map((j) => `${j.pesanan}#${j.ke} ${j.oven} ${j.mulai}`).sort());
+};
+
 export const jumlahPanggangan = (jumlah, produk) => Math.ceil(jumlah / (produk.isi * produk.loyang));
 
 // Semua panggangan yang dibutuhkan, plus pesanan yang tidak bisa dipecah.
@@ -20,11 +42,12 @@ export function pecah(data) {
     if (panggangan.length + n > MAKS_PANGGANGAN) { lewat.push({ pesanan: o, alasan: `Sudah lebih dari ${MAKS_PANGGANGAN} panggangan. Hapus pesanan lama.` }); return; }
     const penuh = p.isi * p.loyang;
     const ambil = keMenit(o.tanggal, o.jam);
+    const tanda = sidik(isiPesanan(o, p));
     for (let ke = 1; ke <= n; ke += 1) {
       const kue = ke < n ? penuh : o.jumlah - penuh * (n - 1);
       panggangan.push({
         id: `${o.id}#${ke}`, pesananId: o.id, urut, ke, n, pemesan: o.pemesan, produk: p, kue,
-        loyang: Math.ceil(kue / p.isi), ambil, batas: ambil - p.kemas - p.dingin,
+        loyang: Math.ceil(kue / p.isi), ambil, batas: ambil - p.kemas - p.dingin, sidik: tanda,
       });
     }
   });
@@ -170,8 +193,10 @@ export function susun(data) {
     }
     if (!terbaik) { gagal(`Tidak ketemu celah oven${set.loyang !== null ? ' dan loyang' : ''} dalam ${HARI_MUNDUR} hari sebelum batas ${tulisWaktu(b.batas)}.`); continue; }
     pasang(b, terbaik.oven, terbaik.s);
-    hasil.push({ pesanan: b.pesananId, ke: b.ke, oven: terbaik.oven, mulai: waktuDari(terbaik.s), kunci: false, gagal: '' });
+    hasil.push({ pesanan: b.pesananId, ke: b.ke, oven: terbaik.oven, mulai: waktuDari(terbaik.s), kunci: false, gagal: '', sidik: b.sidik });
   }
+  const tanda = sidikSemua(data, panggangan, hasil);
+  for (const j of hasil) if (!j.mulai) j.sidik = tanda;
   return hasil;
 }
 
@@ -190,19 +215,24 @@ export function periksa(data, sekarang) {
     masalah.push({ jenis, teks, ids: kena.map((r) => r.id) });
     for (const r of kena) r.masalah.push(teks);
   };
+  const adaId = new Set(panggangan.map((b) => b.id));
+  const tandaSemua = data.jadwal.some((j) => !j.mulai) ? sidikSemua(data, panggangan, data.jadwal.filter((j) => adaId.has(`${j.pesanan}#${j.ke}`))) : '';
   for (const b of panggangan) {
     const j = jadwal.get(b.id);
-    if (!j) { belum.push(b); continue; }
+    const basi = j && (j.mulai ? j.sidik && j.sidik !== b.sidik : j.sidik !== tandaSemua);
+    // susunan otomatis yang basi dianggap belum disusun, supaya angka atau alasan lama tidak dipercaya
+    if (!j || (basi && !j.kunci)) { belum.push(b); continue; }
     if (!j.mulai) { gagal.push({ ...b, alasan: j.gagal }); continue; }
     const mulai = keMenitTeks(j.mulai);
     const keluar = mulai + b.produk.menit;
-    baris.push({ ...b, oven: j.oven, namaOven: namaOven.get(j.oven) || '', kunci: j.kunci, mulai, keluar, dingin: keluar + b.produk.dingin, masalah: [] });
+    baris.push({ ...b, oven: j.oven, namaOven: namaOven.get(j.oven) || '', kunci: j.kunci, sidikLama: j.sidik, basi: !!basi, mulai, keluar, dingin: keluar + b.produk.dingin, masalah: [] });
   }
   baris.sort((x, y) => x.mulai - y.mulai || x.urut - y.urut || x.ke - y.ke);
 
   for (const r of baris) {
     const nama = namaPanggangan(r);
     const hari = hariDari(r.mulai);
+    if (r.basi) catat('berubah', `${nama}: jamnya dikunci sebelum pesanan atau produknya diubah. Cek lewat Ubah jam, atau buka kuncinya lalu susun ulang.`, r);
     if (!r.namaOven) catat('oven', `${nama}: ovennya sudah tidak ada.`, r);
     if (r.keluar > r.batas) catat('telat', `${nama}: terlambat ${r.keluar - r.batas} menit untuk jam ambil ${tulisWaktu(r.ambil, hari)}.`, r);
     if (!sepanjangHari(set) && ![geserHari(hari, -1), hari].some((h) => { const [a, b] = jendela(h); return a <= r.mulai && r.keluar <= b; })) {
@@ -261,6 +291,7 @@ export function teksJadwal(data, hasil, tulisHari) {
     if (h !== hari) { hari = h; out.push('', tulisHari(h)); }
     out.push(`${tulisJam(r.mulai)}-${tulisWaktu(r.keluar, h)} ${r.namaOven || '?'}: ${namaPanggangan(r)}, ${r.kue} kue, ${r.loyang} loyang${r.produk.suhu === null ? '' : `, ${r.produk.suhu}°C`}. Dingin ${tulisWaktu(r.dingin, h)}, ambil ${tulisWaktu(r.ambil, h)}.${r.masalah.length ? ' PERIKSA.' : ''}`);
   }
+  if (hasil.masalah.length) out.push('', 'PERIKSA:', ...hasil.masalah.slice(0, 50).map((m) => `- ${m.teks}`), ...(hasil.masalah.length > 50 ? [`- dan ${hasil.masalah.length - 50} lagi di aplikasi`] : []));
   for (const g of hasil.gagal) out.push('', `TIDAK MUAT: ${namaPanggangan(g)}. ${g.alasan}`);
   for (const b of hasil.belum) out.push('', `BELUM DISUSUN: ${namaPanggangan(b)}.`);
   for (const l of hasil.lewat) out.push('', `TIDAK DIHITUNG: ${l.pesanan.pemesan}, ${l.pesanan.jumlah} kue. ${l.alasan}`);

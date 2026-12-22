@@ -9,7 +9,7 @@ export function isiContoh(hariIni) {
   const d = dataKosong();
   d.oven = { daftar: [{ id: 'oven-1', nama: 'Oven besar' }, { id: 'oven-2', nama: 'Oven kecil' }], mulai: '06:00', selesai: '18:00', loyang: 8, jeda: 5 };
   d.produk = [
-    { id: 'p1', nama: 'Bolu kukus oven', isi: 12, loyang: 2, menit: 35, suhu: 170, dingin: 30, kemas: 20 },
+    { id: 'p1', nama: 'Bolu panggang', isi: 12, loyang: 2, menit: 35, suhu: 170, dingin: 30, kemas: 20 },
     { id: 'p2', nama: 'Kue kering keju', isi: 40, loyang: 3, menit: 25, suhu: 150, dingin: 20, kemas: 30 },
     { id: 'p3', nama: 'Pai buah mini', isi: 16, loyang: 2, menit: 30, suhu: 180, dingin: 45, kemas: 15 },
   ];

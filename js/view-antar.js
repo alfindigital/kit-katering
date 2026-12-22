@@ -1,11 +1,11 @@
 // Zona Antar: zona, kurir, permintaan per tanggal. Tidak ada kolom nama, alamat, atau nomor.
-import { h, button, hint, actions, pageHead, section, fold, field, textInput, numInput, select, formDialog, toast, salin } from './ui.js';
+import { h, button, hint, actions, pageHead, section, fold, field, textInput, numInput, select, formDialog, toast, salin, tombolWa } from './ui.js';
 import { app, ubah, aksi, idBaru, tanggalAktif, pilihTanggal, hooks } from './ctx.js';
 import { angkaDari } from './view-oven.js';
 import { hitungAntar, teksRekap, rekapAman, kurirSiap } from './antar.js';
 import { bacaRupiah, rupiah, ribuan } from './angka.js';
 import { hariSah, jamSah, tulisHari, tulisJam, tulisWaktu } from './tanggal.js';
-import { rapikan, linkWa, kunciNama } from './teks.js';
+import { rapikan, kunciNama } from './teks.js';
 import { BATAS } from './skema.js';
 
 const JANGAN = 'Nama wilayah saja. Jangan tulis alamat, nama orang, atau nomor.';
@@ -118,6 +118,6 @@ export function viewAntar() {
       h('pre', { class: 'pratinjau', tabindex: '0' }, teks()),
       rekapAman(hasil.baris, data.ambang).adaSembunyi ? hint('Kadang kelompok yang cukup besar ikut disembunyikan, supaya angka kecil tidak bisa dihitung balik.') : null,
       actions(button('Salin rekap', () => salin(teks())),
-        h('a', { class: 'btn', href: linkWa(teks()), target: '_blank', rel: 'noopener noreferrer' }, 'Kirim lewat WhatsApp'))) : null,
+        tombolWa(teks()))) : null,
   ];
 }

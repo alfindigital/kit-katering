@@ -196,3 +196,47 @@ test('300 pesanan tidak membeku', () => {
   assert.ok(Date.now() - t < 5000, `${Date.now() - t} ms`);
   assert.equal(j.length, 2000 - (2000 % 7)); // 7 panggangan per pesanan, dibatasi 2000
 });
+
+const gabung = (d) => ({ ...d, jadwal: susun(d) });
+
+test('jam terkunci diberi tanda kalau pesanan atau produknya berubah sesudahnya', () => {
+  const d = gabung(data({ produk: [produk({ menit: 30, dingin: 30, kemas: 10 })], pesanan: [pesan({ tanggal: '2027-01-10' })] }));
+  const terkunci = { ...d, jadwal: d.jadwal.map((j) => ({ ...j, kunci: true })) };
+  assert.deepEqual(periksa(terkunci, 0).masalah, []);
+  const ubahan = [
+    { ...terkunci, pesanan: [pesan({ tanggal: '2027-01-17' })] },
+    { ...terkunci, pesanan: [pesan({ tanggal: '2027-01-10', jam: '13:00' })] },
+    { ...terkunci, pesanan: [pesan({ tanggal: '2027-01-10', jumlah: 11 })] },
+    { ...terkunci, produk: [produk({ menit: 30, dingin: 20, kemas: 10 })] },
+  ];
+  for (const u of ubahan) {
+    assert.deepEqual(periksa(gabung(u), 0).masalah.map((m) => m.jenis), ['berubah']);
+    // dibuka kuncinya: tidak boleh tampil sebagai jadwal yang sah
+    const buka = periksa({ ...u, jadwal: u.jadwal.map((j) => ({ ...j, kunci: false })) }, 0);
+    assert.deepEqual([buka.baris.length, buka.belum.length], [0, 1]);
+  }
+  // ganti nama saja bukan perubahan jadwal
+  assert.deepEqual(periksa({ ...terkunci, pesanan: [pesan({ tanggal: '2027-01-10', pemesan: 'B' })] }, 0).masalah, []);
+});
+
+test('alasan TIDAK MUAT hilang begitu keadaannya berubah', () => {
+  const d = gabung(data({ oven: oven({ loyang: 2 }), produk: [produk({ loyang: 4 })], pesanan: [pesan({ jumlah: 48 })] }));
+  assert.equal(periksa(d, 0).gagal.length, 1);
+  const longgar = periksa({ ...d, oven: oven({ loyang: 20 }) }, 0);
+  assert.deepEqual([longgar.gagal.length, longgar.belum.length], [0, 1]);
+  assert.doesNotMatch(teksJadwal({ ...d, oven: oven({ loyang: 20 }) }, longgar, String), /TIDAK MUAT/);
+  assert.equal(periksa(gabung({ ...d, oven: oven({ loyang: 20 }) }), 0).baris.length, 1);
+  // celah kosong karena pesanan lain dihapus
+  const padat = gabung(data({ oven: oven(), produk: [produk({ menit: 600 })], pesanan: Array.from({ length: 12 }, (_, i) => pesan({ id: `o${i}` })) }));
+  const h = periksa(padat, 0);
+  assert.ok(h.gagal.length > 0);
+  const hapus = h.baris[0].pesananId;
+  const sisa = { ...padat, pesanan: padat.pesanan.filter((o) => o.id !== hapus), jadwal: padat.jadwal.filter((j) => j.pesanan !== hapus) };
+  assert.equal(periksa(sisa, 0).gagal.length, 0);
+  assert.equal(periksa(sisa, 0).belum.length, h.gagal.length);
+});
+
+test('teks yang disalin memuat alasan PERIKSA', () => {
+  const d = data({ oven: oven(), produk: [produk()], pesanan: [pesan()], jadwal: [kunci('o1', '11:30')] });
+  assert.match(teksJadwal(d, periksa(d, 0), String), /PERIKSA:\n- .*terlambat 30 menit/);
+});

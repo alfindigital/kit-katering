@@ -6,6 +6,8 @@ export const utuh = (s) => String(s).replace(/[\uD800-\uDFFF]/gu, '');
 export const potong = (s, n) => Array.from(String(s)).slice(0, n).join('');
 export const rapikan = (s) => utuh(s).replace(/\s+/g, ' ').trim();
 export const kunciNama = (s) => rapikan(s).toLocaleLowerCase('id');
+// Tautan yang terlalu panjang dipotong browser atau WhatsApp tanpa pesan, jadi lebih baik tidak ditawarkan.
+export const MUAT_WA = 6000;
 export const linkWa = (teks) => `https://wa.me/?text=${encodeURIComponent(utuh(teks))}`;
 
 // Teks yang bisa dibaca Excel sebagai rumus diberi kutip tunggal. Angka asli dibiarkan.

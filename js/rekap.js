@@ -1,10 +1,11 @@
 // Rekap dapur: total menu dan lauk, label kotak, daftar belanja. Murni. Belanja dihitung dengan BigInt.
+import { BATAS } from './skema.js';
 import { kunciNama, rapikan, csv } from './teks.js';
 import { bacaUtuh, tulisTakaran } from './angka.js';
 
 export const MAKS_PORSI_BARIS = 2000;
-export const MAKS_PORSI_HARI = 3000;
-export const MAKS_BARIS_HARI = 300;
+export const MAKS_PORSI_HARI = BATAS.porsiHari;
+export const MAKS_BARIS_HARI = BATAS.barisHari;
 
 // satuan yang bisa diubah: [jenis, kelipatan ke satuan dasar]. Dasarnya gram dan ml.
 const UBAH = { kg: ['massa', 1000], ons: ['massa', 100], gram: ['massa', 1], g: ['massa', 1], gr: ['massa', 1], liter: ['cair', 1000], l: ['cair', 1000], ltr: ['cair', 1000], ml: ['cair', 1] };

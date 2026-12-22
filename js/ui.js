@@ -1,5 +1,5 @@
 // Pembantu DOM. Semua teks masuk lewat textContent atau text node, tidak pernah lewat HTML.
-import { utuh } from './teks.js';
+import { utuh, linkWa, MUAT_WA } from './teks.js';
 
 const isi = (c) => c.flat(9).filter((x) => x !== null && x !== undefined && x !== false && x !== '');
 function pasang(el, attrs, children) {
@@ -17,6 +17,8 @@ export const h = (tag, attrs, ...children) => pasang(document.createElement(tag)
 export const svg = (tag, attrs, ...children) => pasang(document.createElementNS('http://www.w3.org/2000/svg', tag), attrs, children);
 export const fill = (el, ...children) => el.replaceChildren(...isi(children));
 
+export const tombolWa = (teks) => (teks.length > MUAT_WA ? hint('Terlalu panjang untuk tautan WhatsApp. Pakai Salin teks, lalu tempel di chat.')
+  : h('a', { class: 'btn', href: linkWa(teks), target: '_blank', rel: 'noopener noreferrer' }, 'Kirim lewat WhatsApp'));
 export const button = (label, onclick, cls = '', attrs = {}) => h('button', { type: 'button', class: 'btn ' + cls, onclick, ...attrs }, label);
 export const link = (label, href, cls = '') => h('a', { href, class: 'btn ' + cls }, label);
 export const hint = (...c) => h('p', { class: 'hint' }, ...c);

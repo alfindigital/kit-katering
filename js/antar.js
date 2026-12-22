@@ -75,12 +75,16 @@ export function rekapAman(baris, ambang) {
     // kelompok tambahan yang ikut disembunyikan ada di antara ambang dan angka terkecil yang tampil.
     const masihBisaDitebak = () => {
       const tambahan = n - kecil;
-      const atas = n < urut.length ? urut[n].pesanan : Infinity;
+      const atas = n < urut.length ? urut[n].pesanan - 1 : Infinity;
       const minLain = kecil - 1 + tambahan * ambang;
       const maksLain = (kecil - 1) * (ambang - 1) + (tambahan ? tambahan * atas : 0);
       return Math.min(ambang - 1, jumlah - minLain) <= Math.max(1, jumlah - maksLain);
     };
-    while (n < urut.length && masihBisaDitebak()) { jumlah += urut[n].pesanan; n += 1; }
+    while (n < urut.length && masihBisaDitebak()) {
+      // yang angkanya sama disembunyikan bersama, supaya urutan baris tidak jadi petunjuk
+      const v = urut[n].pesanan;
+      while (n < urut.length && urut[n].pesanan === v) { jumlah += v; n += 1; }
+    }
   }
   const sembunyi = new Set(urut.slice(0, n));
   return { tampil: baris.filter((x) => !sembunyi.has(x)), adaSembunyi: n > 0 };

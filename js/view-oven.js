@@ -1,10 +1,10 @@
 // Jadwal Oven: pengaturan, produk, pesanan, susunan, garis waktu, cetak, salin.
-import { h, svg, button, hint, actions, pageHead, section, fold, field, textInput, numInput, select, formDialog, toast, salin, printSheet } from './ui.js';
+import { h, svg, button, hint, actions, pageHead, section, fold, field, textInput, numInput, select, formDialog, toast, salin, printSheet, tombolWa } from './ui.js';
 import { app, ubah, aksi, idBaru, hariIni } from './ctx.js';
 import { susun, periksa, namaPanggangan, teksJadwal, jumlahPanggangan, HARI_MUNDUR, MAKS_PER_PESANAN } from './oven.js';
 import { bacaUtuh } from './angka.js';
 import { hariDari, tulisHari, tulisJam, tulisWaktu, jamDari, jamSah, hariSah, geserHari } from './tanggal.js';
-import { rapikan, linkWa } from './teks.js';
+import { rapikan } from './teks.js';
 import { BATAS } from './skema.js';
 
 // Isian angka: kosong atau salah ditolak dengan pesan, tidak pernah dianggap 0.
@@ -114,7 +114,7 @@ function dialogJam(b, baris) {
     hint('Jam yang diatur sendiri akan terkunci. Susun otomatis tidak menggesernya.'),
   ], 'Simpan dan kunci', () => {
     if (!hariSah(tanggal.value) || !jamSah(jam.value)) throw new Error('Isi tanggal dan jam masuk.');
-    setKunci(b, { pesanan: b.pesananId, ke: b.ke, oven: oven.value, mulai: `${tanggal.value}T${jam.value}`, kunci: true, gagal: '' });
+    setKunci(b, { pesanan: b.pesananId, ke: b.ke, oven: oven.value, mulai: `${tanggal.value}T${jam.value}`, kunci: true, gagal: '', sidik: b.sidik });
     toast('Jam dikunci.');
   });
 }
@@ -163,10 +163,11 @@ function kartu(r, hari) {
     h('p', { class: 'hint' }, `${r.namaOven || 'Oven hilang'} · ${r.kue} kue · ${r.loyang} loyang${r.produk.suhu === null ? '' : ` · ${r.produk.suhu}°C`}${r.kunci ? ' · terkunci' : ''}`),
     h('dl', { class: 'tahap' }, [['Masuk oven', w(r.mulai)], ['Keluar oven', w(r.keluar)], ['Selesai dingin, siap kemas', w(r.dingin)], ['Kemas paling lambat', w(r.ambil - r.produk.kemas)], ['Diambil', w(r.ambil)]]
       .map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
+    r.batas - r.keluar >= 1440 ? hint(`Selesai ${Math.floor((r.batas - r.keluar) / 1440)} hari lebih awal dari yang perlu. Pastikan kuenya tahan.`) : null,
     r.masalah.length ? h('ul', { class: 'salah' }, r.masalah.map((m) => h('li', {}, m))) : null,
     actions(
       button('Ubah jam', () => dialogJam(r, r), 'btn--small', { 'aria-label': `Ubah jam ${namaPanggangan(r)}` }),
-      r.kunci ? button('Buka kunci', () => aksi(() => { setKunci(r, { pesanan: r.pesananId, ke: r.ke, oven: r.oven, mulai: hariDari(r.mulai) + 'T' + jamDari(r.mulai), kunci: false, gagal: '' }); toast('Kunci dibuka.'); }), 'btn--small', { 'aria-label': `Buka kunci ${namaPanggangan(r)}` }) : null));
+      r.kunci ? button('Buka kunci', () => aksi(() => { setKunci(r, { pesanan: r.pesananId, ke: r.ke, oven: r.oven, mulai: hariDari(r.mulai) + 'T' + jamDari(r.mulai), kunci: false, gagal: '', sidik: r.sidikLama }); toast('Kunci dibuka.'); }), 'btn--small', { 'aria-label': `Buka kunci ${namaPanggangan(r)}` }) : null));
 }
 
 function lembar(hasil) {
@@ -210,7 +211,7 @@ function viewHasil(data) {
     hasil.baris.length ? actions(
       button('Cetak A4', () => printSheet(lembar(hasil))),
       button('Salin teks', () => salin(teks())),
-      h('a', { class: 'btn', href: linkWa(teks().slice(0, 100000)), target: '_blank', rel: 'noopener noreferrer' }, 'Kirim lewat WhatsApp')) : null);
+      tombolWa(teks())) : null);
 }
 
 export function viewOven() {

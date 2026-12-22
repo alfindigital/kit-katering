@@ -81,3 +81,28 @@ test('acak: tidak ada kelompok kecil yang bisa ditebak pasti', () => {
     assert.ok(mungkin.size > 1, `kasus ${i}: ${semua.map((x) => x.pesanan)} ambang ${ambang}, tersembunyi ${sembunyi}`);
   }
 });
+
+// Penebak yang juga tahu cara kerja aplikasinya: kelompokkan semua kemungkinan yang menghasilkan tampilan dan total sama.
+test('semua susunan kecil: angka kecil tidak pernah tinggal satu kemungkinan selama ada yang tampil', () => {
+  for (let ambang = 3; ambang <= 5; ambang += 1) {
+    for (let n = 2; n <= 4; n += 1) {
+      const maks = ambang + 4;
+      const lihat = new Map();
+      for (let k = 0; k < maks ** n; k += 1) {
+        const v = Array.from({ length: n }, (_, i) => (Math.floor(k / maks ** i) % maks) + 1);
+        const { tampil } = rekapAman(baris(...v), ambang);
+        const kunciLihat = `${v.reduce((a, b) => a + b, 0)}|${v.map((x, i) => (tampil.some((t) => t.id === i) ? x : '?'))}`;
+        lihat.set(kunciLihat, [...(lihat.get(kunciLihat) || []), v]);
+      }
+      for (const [k, daftar] of lihat) {
+        const tanda = k.split('|')[1].split(',');
+        if (tanda.every((x) => x === '?')) continue;
+        tanda.forEach((x, i) => {
+          if (x !== '?') return;
+          const isi = new Set(daftar.map((v) => v[i]));
+          assert.ok(isi.size > 1 || [...isi][0] >= ambang, `ambang ${ambang}: ${k} hanya mungkin ${[...isi]}`);
+        });
+      }
+    }
+  }
+});

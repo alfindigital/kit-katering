@@ -1,11 +1,11 @@
 // Rekap Dapur: menu, pesanan per tanggal, total, label kotak, daftar belanja.
-import { h, button, hint, actions, pageHead, section, fold, field, textInput, numInput, textArea, select, table, formDialog, toast, salin, download, printSheet, fill } from './ui.js';
+import { h, button, hint, actions, pageHead, section, fold, field, textInput, numInput, textArea, select, table, formDialog, toast, salin, download, printSheet, fill, tombolWa } from './ui.js';
 import { app, ubah, aksi, idBaru, tanggalAktif, pilihTanggal, hooks } from './ctx.js';
 import { angkaDari } from './view-oven.js';
 import { rekap, label, belanja, bacaTempel, barisTanggal, totalPorsi, simpanKode, petaKode, kunciBahan, jenisSatuan, tulisJumlah, csvRekap, csvBelanja, MAKS_PORSI_BARIS, MAKS_PORSI_HARI, MAKS_BARIS_HARI } from './rekap.js';
 import { bacaTakaran, bacaRupiah, isiTakaran, rupiah, ribuan, MENDUA } from './angka.js';
 import { hariSah, tulisHari } from './tanggal.js';
-import { rapikan, kunciNama, linkWa, namaBerkas } from './teks.js';
+import { rapikan, kunciNama, namaBerkas } from './teks.js';
 import { BATAS } from './skema.js';
 
 const SATUAN = 'gram, kg, ons, ml, liter, butir, buah, ikat, sdm, sdt';
@@ -90,10 +90,11 @@ function dialogPorsi(tanggal, r) {
 
 let draf = ''; // teks tempel bertahan saat halaman digambar ulang
 function tempel(tanggal) {
-  const area = textArea(draf, { rows: '5', maxlength: '40000' });
+  const area = textArea(draf, { rows: '5' });
   const pratinjau = h('div', { 'aria-live': 'polite' });
   const tampil = () => {
     draf = area.value;
+    if (draf.length > 40000) { fill(pratinjau, h('p', { class: 'salah' }, 'Tempelan ini terlalu panjang. Bagi jadi beberapa kali tempel, masing-masing di bawah 40.000 huruf.')); return; }
     const hasil = bacaTempel(area.value, app.store.data.menu);
     const sah = hasil.filter((x) => x.baris);
     const galat = hasil.filter((x) => x.galat);
@@ -222,7 +223,7 @@ function viewBelanja(data, tanggal) {
     actions(
       button('Cetak belanja', () => printSheet(lembarBelanja(tanggal, hasil))),
       button('Salin teks', () => salin(teks())),
-      h('a', { class: 'btn', href: linkWa(teks()), target: '_blank', rel: 'noopener noreferrer' }, 'Kirim lewat WhatsApp'),
+      tombolWa(teks()),
       button('CSV belanja', () => download(namaBerkas('belanja', tanggal, 'csv'), csvBelanja(data, tanggal), 'text/csv;charset=utf-8'))));
 }
 
@@ -280,7 +281,7 @@ export function viewRekap() {
           actions(button('Ubah kode', () => dialogKode(d), 'btn--small', { 'aria-label': `Ubah kode ${d.divisi}` }))))),
         actions(
           button('Salin teks', () => salin(teks())),
-          h('a', { class: 'btn', href: linkWa(teks()), target: '_blank', rel: 'noopener noreferrer' }, 'Kirim lewat WhatsApp'),
+          tombolWa(teks()),
           button('CSV rekap', () => download(namaBerkas('rekap', tanggal, 'csv'), csvRekap(data, tanggal), 'text/csv;charset=utf-8')))),
       section('Label kotak',
         h('p', {}, `${r.total} label, satu untuk tiap porsi.`),
