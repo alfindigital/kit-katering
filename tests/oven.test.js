@@ -240,3 +240,12 @@ test('teks yang disalin memuat alasan PERIKSA', () => {
   const d = data({ oven: oven(), produk: [produk()], pesanan: [pesan()], jadwal: [kunci('o1', '11:30')] });
   assert.match(teksJadwal(d, periksa(d, 0), String), /PERIKSA:\n- .*terlambat 30 menit/);
 });
+
+test('membuka kunci membuat alasan TIDAK MUAT lama tidak berlaku', () => {
+  const d = gabung(data({ oven: oven({ mulai: '08:00', selesai: '09:00' }), produk: [produk()],
+    pesanan: [pesan(), ...Array.from({ length: 7 }, (_, i) => pesan({ id: `x${i}`, jam: '09:00' }))], jadwal: [kunci('o1', '08:00')] }));
+  const h = periksa(d, 0);
+  assert.ok(h.gagal.length > 0);
+  const buka = periksa({ ...d, jadwal: d.jadwal.map((j) => ({ ...j, kunci: false })) }, 0);
+  assert.deepEqual([buka.gagal.length, buka.belum.length], [0, h.gagal.length]);
+});

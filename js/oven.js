@@ -24,7 +24,7 @@ const isiPesanan = (o, p) => [o.id, o.produk, o.jumlah, o.tanggal, o.jam, p.isi,
 const sidikSemua = (data, panggangan, jadwal) => {
   const { daftar, mulai, selesai, loyang, jeda } = data.oven;
   return sidik(daftar.map((o) => o.id), mulai, selesai, loyang, jeda, panggangan.map((b) => [b.id, b.sidik]),
-    jadwal.filter((j) => j.mulai).map((j) => `${j.pesanan}#${j.ke} ${j.oven} ${j.mulai}`).sort());
+    jadwal.filter((j) => j.mulai).map((j) => `${j.pesanan}#${j.ke} ${j.oven} ${j.mulai} ${j.kunci}`).sort());
 };
 
 export const jumlahPanggangan = (jumlah, produk) => Math.ceil(jumlah / (produk.isi * produk.loyang));
