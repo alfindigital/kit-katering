@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Kit Katering: jadwal oven, rekap dapur, zona antar</title>
+<meta name="description" content="Susun jam oven, rekap porsi dan belanja, cetak label kotak, dan hitung beban kurir untuk katering rumahan. Tanpa akun.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14392b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kit Katering">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Lewati ke isi</a>
+<div id="banners" class="banners"></div>
+<main id="main" tabindex="-1"><p>Memuat...</p></main>
+<nav class="tabs" aria-label="Menu utama">
+  <a href="#/" data-tab="">Beranda</a>
+  <a href="#/oven" data-tab="oven">Oven</a>
+  <a href="#/dapur" data-tab="dapur">Dapur</a>
+  <a href="#/antar" data-tab="antar">Antar</a>
+  <a href="#/data" data-tab="data">Data</a>
+</nav>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="cetak" class="cetak"></div>
+<noscript><p class="banner">Kit Katering butuh JavaScript aktif di browser.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

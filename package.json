@@ -1,0 +1,13 @@
+{
+  "name": "kit-katering",
+  "version": "1.0.0",
+  "description": "Jadwal oven, rekap dapur, dan zona antar untuk katering rumahan. Data tetap di browser kamu.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node tools/test.js",
+    "start": "node tools/serve.js",
+    "icons": "node tools/make-icons.js"
+  }
+}
