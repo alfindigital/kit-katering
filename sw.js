@@ -1,6 +1,6 @@
 // Service worker: simpan berkas aplikasi supaya bisa dibuka tanpa internet.
 // Ambil dari simpanan dulu. Naikkan VERSI setiap kali berkas aplikasi berubah.
-const VERSI = 'kit-katering-v1';
+const VERSI = 'kit-katering-v2';
 const BERKAS = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/angka.js', 'js/antar.js', 'js/app.js', 'js/contoh.js', 'js/ctx.js', 'js/oven.js', 'js/rekap.js', 'js/skema.js', 'js/store.js', 'js/tanggal.js', 'js/teks.js', 'js/ui.js',

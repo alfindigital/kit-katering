@@ -38,7 +38,7 @@ npm test      # dijalankan di zona waktu Asia/Jakarta dan America/New_York
 npm run icons
 ```
 
-Untuk dipasang di hosting statis, unggah folder ini apa adanya. `_headers` dipakai Cloudflare Pages. Naikkan `VERSI` di `sw.js` setiap kali berkas aplikasi berubah.
+Untuk dipasang di hosting statis, unggah `index.html`, `404.html`, `css`, `js`, `icons`, `manifest.webmanifest`, `sw.js`, `_headers`, `og.png`, `robots.txt`, `sitemap.xml`, dan `llms.txt`. Tes dan README tidak perlu ikut. `_headers` dipakai Cloudflare Pages. Naikkan `VERSI` di `sw.js` setiap kali berkas aplikasi berubah.
 
 ## Data
 

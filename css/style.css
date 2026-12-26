@@ -129,6 +129,9 @@ dialog h2 { margin-bottom: 8px; }
 
 .cetak { display: none; }
 @page { size: A4; margin: 8mm; }
+.tiada { padding-top: 32px; }
+.tiada a { text-decoration: none; }
+
 @media print {
   :root, :root[data-theme] { color-scheme: light !important; }
   html { background: #fff !important; }

@@ -1,0 +1,20 @@
+# Kit Katering
+
+> Tiga alat hitung untuk katering rumahan dan pembuat kue prapesan. Tanpa akun, dan bisa dibuka tanpa internet sesudah dikunjungi sekali. Lisensi MIT.
+
+## Alatnya
+
+- Jadwal Oven: jam berapa tiap kue harus masuk oven supaya siap saat diambil.
+- Rekap Dapur: total porsi, label kotak, dan daftar belanja yang dibulatkan ke isi kemasan.
+- Zona Antar: jumlah perjalanan kurir dan jam berangkat paling lambat per zona.
+
+## Batas
+
+- Susunan oven otomatis memakai cara sederhana. Hasilnya bukan yang paling hemat.
+- Tidak ada akun, server, peta, pembayaran, atau laporan laba.
+- Data hanya ada di browser itu. Unduh cadangan lewat menu Data.
+
+## Tautan
+
+- [Buka aplikasi](https://kit-katering.pages.dev/)
+- [Kode dan aturan hitungnya](https://github.com/alfindigital/kit-katering)
